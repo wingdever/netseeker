@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NetSeeker · AI驱动的互联网搜索引擎</title>
+<link rel="stylesheet" href="/static/css/styles.css?v=4" />
+</head>
+<body>
+<div class="app">
+  {% include 'sidebar.html' %}
+  <div class="main">
+    <div class="wrap">
+      {% include 'views/conversation.html' %}
+      {% include 'views/entities.html' %}
+      {% include 'views/tasks.html' %}
+      {% include 'views/aliases.html' %}
+      {% include 'views/data.html' %}
+      {% include 'views/categories.html' %}
+      {% include 'views/traits.html' %}
+      {% include 'views/relations.html' %}
+      {% include 'views/symbols.html' %}
+      {% include 'views/cattraits.html' %}
+      {% include 'views/graph.html' %}
+      {% include 'views/methods.html' %}
+      {% include 'views/meta.html' %}
+      {% include 'views/docs.html' %}
+      {% include 'views/browser.html' %}
+    </div>
+  </div>
+</div>
+
+<datalist id="entityList"></datalist>
+
+{% include 'modals.html' %}
+
+<script type="module" src="/static/js/app.js?v=9"></script>
+</body>
+</html>

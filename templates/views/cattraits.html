@@ -1,0 +1,50 @@
+      <!-- ---------- 视图：关联表（实体性状关联 / 类目性状关联） ---------- -->
+      <section id="view-cattraits" class="hidden">
+        <div class="page-head"><h1>📎 关联表</h1></div>
+        <div class="sub">管理两类关联：<b>实体 ↔ 性状</b>（为实体填具体指标值）与 <b>类目 ↔ 性状</b>（为类目关联它涵盖的性状维度）。</div>
+
+        <div class="sub-tabs" id="relSubTabs">
+          <button class="active" data-sub="entity">🧬 实体性状关联</button>
+          <button data-sub="category">🗂️ 类目性状关联</button>
+        </div>
+
+        <!-- 子页①：实体性状关联（从性状表迁入） -->
+        <div id="sub-entity" class="entity-sub">
+          <div class="panel">
+            <h3 style="margin:0 0 10px">📊 实体性状关联</h3>
+            <div class="li-note">为实体填写具体的性状指标值。如：实体「GPT-4」＋ 性状「上下文长度」＋ 指标「128K」。</div>
+            <div class="toolbar" style="margin-bottom:6px">
+              <select id="etEntity" style="width:auto;min-width:180px"><option value="">（选择实体）</option></select>
+              <span class="muted">＋</span>
+              <select id="etTrait" style="width:auto;min-width:180px"><option value="">（选择性状）</option></select>
+              <span class="muted">→</span>
+              <input type="text" id="etMetric" placeholder="指标值" style="width:150px" />
+              <button id="etAdd">＋ 添加关联</button>
+            </div>
+            <table id="etTable">
+              <thead><tr><th>实体</th><th>性状</th><th>指标值</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 子页②：类目性状关联（原关联表内容） -->
+        <div id="sub-category" class="entity-sub hidden">
+          <div class="panel">
+            <div class="toolbar" style="margin-bottom:8px">
+              <label style="margin-right:6px">选择类目</label>
+              <select id="ctCat" style="width:auto;min-width:220px"><option value="">（选择类目）</option></select>
+              <span class="count-pill" id="ctCount">0 个性状</span>
+            </div>
+            <table id="ctTable">
+              <thead><tr><th>性状</th><th>说明</th><th>参数</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <div class="toolbar" style="margin-top:10px">
+              <span class="muted">关联新性状：</span>
+              <select id="ctTrait" style="width:auto;min-width:220px"><option value="">（选择性状）</option></select>
+              <button id="ctAdd">＋ 关联</button>
+            </div>
+          </div>
+        </div>
+      </section>

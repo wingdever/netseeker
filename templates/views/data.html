@@ -1,0 +1,99 @@
+      <!-- ---------- 视图：数据台（SQL / EXCEL / CSV 三个子标签页） ---------- -->
+      <section id="view-data" class="hidden">
+        <div class="page-head"><h1>🗄️ 数据台</h1></div>
+        <div class="sub">直接对本地 SQLite 执行 SQL、用免写 SQL 的快捷 CRUD 改表，或批量导入 CSV。⚠️ 写入 / 修改操作需二次确认。</div>
+
+        <!-- 子标签页 -->
+        <div class="sub-tabs" id="dataTabs">
+          <button class="active" data-dtab="sql">💻 SQL</button>
+          <button data-dtab="excel">📊 EXCEL（快捷 CRUD）</button>
+          <button data-dtab="csv">📥 CSV 导入</button>
+        </div>
+
+        <!-- ===== SQL 面板 ===== -->
+        <div class="dtab-pane" data-dtab-pane="sql">
+          <div class="sub-sec">
+            <h2>💻 SQL 控制台</h2>
+            <div class="panel">
+              <div class="sql-warn">⚠️ 此控制台可直接读写本机数据库。SELECT / PRAGMA 直接执行；INSERT / UPDATE / DELETE / DDL 等写入操作会要求二次确认。请谨慎操作。</div>
+              <div class="toolbar">
+                <select id="dbQuickTable" style="width:auto;min-width:170px"><option value="">快速查看表…</option></select>
+                <input type="number" id="dbQuickLimit" value="50" style="width:110px" title="预览行数" />
+                <button class="ghost small" id="dbQuickView">查看前 N 行</button>
+                <span class="grow"></span>
+                <span class="muted" style="font-size:12px">示例：</span>
+                <span class="preset" data-sql="SELECT * FROM categories">categories</span>
+                <span class="preset" data-sql="SELECT * FROM official_sites">official_sites</span>
+                <span class="preset" data-sql="SELECT * FROM free_products">free_products</span>
+                <span class="preset" data-sql="PRAGMA table_info('paid_products')">paid 表结构</span>
+              </div>
+              <textarea class="sql-box" id="sqlInput" spellcheck="false" placeholder="例如：SELECT id, entity, category_id FROM official_sites LIMIT 20;"></textarea>
+              <div class="console-bar">
+                <button id="dbRun">▶ 运行</button>
+                <button class="ghost small" id="dbClear">清空</button>
+                <span class="grow"></span>
+                <label class="muted" style="font-size:12px">返回上限</label>
+                <input type="number" id="dbLimit" value="200" style="width:90px" />
+              </div>
+              <div class="confirm-bar hidden" id="dbConfirm">
+                <span id="dbConfirmMsg" style="flex:1">这是写入操作，确认执行？</span>
+                <button id="dbConfirmYes">确认执行</button>
+                <button class="ghost small" id="dbConfirmNo">取消</button>
+              </div>
+              <div class="result-wrap hidden" id="dbResultWrap"><table id="dbResult"></table></div>
+              <div class="result-meta hidden" id="dbMeta"></div>
+              <div class="muted" style="font-size:12px;margin-top:10px">历史（点击回填）：</div>
+              <div class="hist" id="dbHist"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== EXCEL 面板（快捷 CRUD，免写 SQL） ===== -->
+        <div class="dtab-pane hidden" data-dtab-pane="excel">
+          <div class="sub-sec">
+            <div class="panel">
+              <h3 style="margin:0 0 10px">🧩 快捷 CRUD（免写 SQL）</h3>
+              <div class="toolbar">
+                <select id="qcTable" style="width:auto;min-width:190px"><option value="">选择表…</option></select>
+                <span class="count-pill" id="qcRowCount">0 行</span>
+                <span class="grow"></span>
+                <button class="ghost small" id="qcRefresh">刷新</button>
+                <button id="qcAdd">＋ 新增一行</button>
+              </div>
+              <div class="li-note" id="qcSchema"></div>
+              <div class="result-wrap"><table id="qcTableEl">
+                <thead><tr id="qcHead"></tr></thead>
+                <tbody id="qcRows"></tbody>
+              </table></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== CSV 面板 ===== -->
+        <div class="dtab-pane hidden" data-dtab-pane="csv">
+          <div class="sub-sec">
+            <div class="page-head">
+              <h2>📥 CSV 导入</h2>
+              <span class="count-pill" id="impBadge">0 条待确认</span>
+            </div>
+            <div class="sub">把要推送的知识写成 <code>netseeker/imports/pending.csv</code>，并在同目录 <code>config.json</code> 里写 <code>{"target_table":"表名"}</code> 指明目标表。点「解析」预览，逐条<b>确认</b>（写入目标表）或<b>驳回</b>（流入 refuse.csv）。外键列用显示名，缺失的实体/类目/性状会自动新建（预览标「将新建」）。</div>
+
+            <div id="impWarn" class="warn hidden"></div>
+
+            <div class="panel">
+              <div class="toolbar">
+                <button id="impRefresh">🔄 解析 pending.csv</button>
+                <button id="impAcceptAll" class="ghost">✅ 全部确认（可导入的）</button>
+                <button id="impRejectAll" class="danger">🗑️ 全部驳回</button>
+                <span class="grow"></span>
+                <a id="impRefuseLink" class="ghost small" href="/api/import/refuse" target="_blank" style="text-decoration:none">⬇️ 下载 refuse.csv (<span id="impRefuseN">0</span>)</a>
+              </div>
+              <div class="li-note" id="impInfo"></div>
+              <table id="impTable">
+                <thead><tr><th>#</th><th>解析预览</th><th>状态</th><th>原始字段</th><th></th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>

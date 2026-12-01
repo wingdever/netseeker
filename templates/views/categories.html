@@ -1,0 +1,55 @@
+      <!-- ---------- 视图：类目表 ---------- -->
+      <section id="view-categories" class="hidden">
+        <div class="page-head"><h1>🗂️ 类目表</h1></div>
+        <div class="sub">给<b>实体 / 免费产品 / 付费产品</b>打分类标签，并支持类目间的<b>继承</b>关系（子类目继承父类目）。删除类目会解除其上的继承关系，并把绑定的项置空。</div>
+
+        <!-- 类目列表 -->
+        <div class="panel">
+          <div class="toolbar">
+            <input type="text" id="catSearch" placeholder="筛选类目名 / 说明…" />
+            <span class="count-pill" id="catCount">0 个</span>
+            <button id="catAddBtn">➕ 新增类目</button>  <!-- 移到这里 -->
+          </div>
+          <table id="catTable">
+            <thead><tr><th>类目名</th><th>说明</th><th>上级类目</th><th>下级类目</th><th>已绑定</th><th>性状</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <!-- 继承关系 -->
+        <div class="panel">
+          <h3 style="margin:0 0 10px">🔗 继承关系</h3>
+          <div class="li-note">把「子类目」挂到「父类目」之下（子类目继承父类目）。系统会自动防止循环继承。</div>
+          <div class="toolbar" style="margin-bottom:6px">
+            <select id="catParent" style="width:auto;min-width:200px"><option value="">（选择父类目）</option></select>
+            <span class="muted">→</span>
+            <select id="catChild" style="width:auto;min-width:200px"><option value="">（选择子类目）</option></select>
+            <button id="catAddRel">＋ 添加继承</button>
+          </div>
+          <table id="catRelTable">
+            <thead><tr><th>父类目</th><th>子类目</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <!-- 添加/编辑类目弹窗 -->
+        <div id="categoryModal" class="modal-mask hidden">
+          <div class="modal" style="width:500px">
+            <h3 id="categoryModalTitle">➕ 添加类目</h3>
+            <div style="margin-top:16px">
+              <div class="form-group">
+                <label>名称：</label>
+                <input type="text" id="categoryName" required style="width:100%">
+              </div>
+              <div class="form-group">
+                <label>描述：</label>
+                <textarea id="categoryDesc" rows="3" style="width:100%"></textarea>
+              </div>
+            </div>
+            <div style="margin-top:16px;text-align:right">
+              <button class="ghost small" id="categoryCancel">取消</button>
+              <button id="categorySave">保存</button>
+            </div>
+          </div>
+        </div>
+      </section>

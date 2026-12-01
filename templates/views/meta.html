@@ -1,0 +1,55 @@
+      <!-- ---------- 视图：元工程（项目自述 / 自我管理） ---------- -->
+      <section id="view-meta" class="hidden">
+        <div class="page-head"><h1>🛠️ 元工程</h1></div>
+        <div class="sub">NetSeeker 项目自述面板（只读）。<b>上方选栏目，下方看内容</b>。</div>
+        <div class="meta-tabs" id="metaMenu">
+            <div class="tp-item active" data-tab="meta-overview">📖 项目说明</div>
+            <div class="tp-item" data-tab="meta-stack">🧱 技术栈</div>
+            <div class="tp-item" data-tab="meta-files">📁 项目文件浏览器</div>
+            <div class="tp-item" data-tab="meta-git">🕓 最近改动</div>
+            <div class="tp-item" data-tab="meta-memory">🧠 记忆与配置概览</div>
+          </div>
+          <div class="tp-content">
+            <div class="tp-pane" id="meta-overview">
+              <div class="panel">
+                <h3>📖 项目说明</h3>
+                <div id="metaOverview"></div>
+              </div>
+            </div>
+            <div class="tp-pane hidden" id="meta-stack">
+              <div class="panel">
+                <h3>🧱 技术栈</h3>
+                <div id="metaStack"></div>
+              </div>
+            </div>
+            <div class="tp-pane hidden" id="meta-files">
+              <div class="panel">
+                <h3>📁 项目文件浏览器</h3>
+                <div class="li-note">点击文件夹进入目录，点击文件预览内容；默认打开 README.md。</div>
+                <div class="file-explorer">
+                  <div class="fe-tree">
+                    <div class="fe-breadcrumb" id="feBreadcrumb"></div>
+                    <div class="fe-list" id="feList"></div>
+                  </div>
+                  <div class="fe-view">
+                    <div class="fe-view-head"><span id="feFileName">README.md</span> <span id="feFileMeta" class="muted"></span></div>
+                    <div class="fe-content" id="feContent"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tp-pane hidden" id="meta-git">
+              <div class="panel">
+                <h3>🕓 最近改动</h3>
+                <div id="metaGit"></div>
+              </div>
+            </div>
+            <div class="tp-pane hidden" id="meta-memory">
+              <div class="panel">
+                <h3>🧠 记忆与配置概览</h3>
+                <div id="metaMemory"></div>
+                <div id="metaConfig" style="margin-top:8px"></div>
+              </div>
+            </div>
+          </div>
+      </section>

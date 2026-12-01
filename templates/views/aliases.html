@@ -1,0 +1,21 @@
+      <!-- ---------- 视图：别名表 ---------- -->
+      <section id="view-aliases" class="hidden">
+        <div class="page-head"><h1>🔖 别名表</h1></div>
+        <div class="sub">同一实体常有多种叫法（如「B站」「哔哩哔哩」）。这里登记别名：<b>各业务表只存规范实体的 entity_id</b>，但搜索时输入别名也能命中。</div>
+        <div class="panel">
+          <h3 style="margin:0 0 10px">➕ 新增别名</h3>
+          <div class="row" style="margin-bottom:10px">
+            <div style="width:220px"><label>规范实体名</label><input type="text" id="aEntity" placeholder="如：哔哩哔哩" list="entityList" /><input type="hidden" id="aEntityId" /></div>
+            <div class="grow"><label>别名（其它叫法）</label><input type="text" id="aAlias" placeholder="如：B站" /></div>
+            <div style="width:120px"><label>&nbsp;</label><button id="aliasAdd">添加</button></div>
+          </div>
+          <div class="li-note">规范实体名建议用「官网库」里的实体，输入时会自动补全。</div>
+        </div>
+        <div class="panel">
+          <h3 style="margin:0 0 10px">已登记别名</h3>
+          <table id="aliasTable">
+            <thead><tr><th>规范实体</th><th>别名</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>

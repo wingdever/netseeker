@@ -1,0 +1,151 @@
+<!-- 子产品 / 项目 添加模态框 -->
+<div id="subModal" class="modal-mask hidden">
+  <div class="modal">
+    <h3>＋ 添加子产品 / 项目</h3>
+        <label>所属实体</label>
+        <input type="text" id="smEntity" readonly />
+        <input type="hidden" id="smEntityId" />
+    <div style="height:6px"></div>
+    <label>名称</label>
+    <input type="text" id="smName" placeholder="如：WorkBuddy" />
+    <label>网址</label>
+    <input type="text" id="smUrl" placeholder="codebuddy.ai" />
+    <div class="row" style="margin-top:8px">
+      <div style="width:180px"><label>类型</label>
+        <select id="smKind"><option>产品</option><option>项目</option><option>子品牌</option><option>其他</option></select></div>
+    </div>
+    <label>介绍</label>
+    <input type="text" id="smIntro" placeholder="一句话简介" />
+    <div style="margin-top:16px;text-align:right">
+      <button class="ghost small" id="smCancel">取消</button>
+      <button id="smSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 快捷 CRUD：新增 / 编辑 行 -->
+<div id="qcModal" class="modal-mask hidden">
+  <div class="modal">
+    <h3 id="qcModalTitle">＋ 新增一行</h3>
+    <div id="qcFields"></div>
+    <div style="margin-top:16px;text-align:right">
+      <button class="ghost small" id="qcCancel">取消</button>
+      <button id="qcSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 设置面板 -->
+<div id="settingsModal" class="modal-mask hidden">
+  <div class="modal" style="width:420px">
+    <h3>⚙️ 设置</h3>
+
+    <div class="settings-sec">
+      <h4>缓存管理</h4>
+      <p class="settings-desc">当页面样式或功能异常时，强制更新缓存可清除浏览器中旧的 JS/CSS 文件并重新加载。</p>
+      <button class="ghost small" id="btnClearCache" style="margin-top:8px">
+        🔄 强制更新缓存
+      </button>
+      <span class="settings-status" id="cacheStatus"></span>
+    </div>
+
+    <div class="settings-sec">
+      <h4>关于</h4>
+      <div class="settings-about">
+        <div>NetSeeker · AI驱动的互联网搜索引擎</div>
+        <div class="muted">本地 SQLite 存储 · 仅本机使用</div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;text-align:right">
+      <button class="ghost small" id="settingsCancel">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 通用编辑模态框 ============ -->
+<div id="editModal" class="modal-mask hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="editModalTitle">编辑</h3>
+      <button class="close" onclick="window.common.closeEditModal()">✕</button>
+    </div>
+    <div id="editModalBody" class="modal-body"></div>
+    <div class="modal-footer">
+      <button class="ghost small" id="editCancel">取消</button>
+      <button id="editSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 通用 Name+Description 模态框 ============ -->
+<!-- 用于实体表、类目表、性状表、关系表 -->
+<div id="nameDescModal" class="modal-mask hidden">
+  <div class="modal" style="width:500px">
+    <h3 id="nameDescModalTitle">➕ 添加</h3>
+    <div style="margin-top:16px">
+      <div class="form-group">
+        <label>名称：</label>
+        <input type="text" id="nameDescName" required style="width:100%">
+      </div>
+      <div class="form-group">
+        <label>描述：</label>
+        <textarea id="nameDescDesc" rows="3" style="width:100%"></textarea>
+      </div>
+    </div>
+    <div style="margin-top:16px;text-align:right">
+      <button class="ghost small" id="nameDescCancel">取消</button>
+      <button id="nameDescSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 会话配置模态框 -->
+<div id="chatSettingsModal" class="modal-mask hidden">
+  <div class="modal" style="width:420px">
+    <h3>⚙️ 会话设置</h3>
+    
+    <div class="settings-section">
+      <h4>回答模式</h4>
+      <div class="radio-group">
+        <label>
+          <input type="radio" name="answerMode" value="retrieval" />
+          <span>检索直答</span>
+          <span class="muted small">直接返回知识库匹配结果</span>
+        </label>
+        <label>
+          <input type="radio" name="answerMode" value="llm" />
+          <span>LLM 增强</span>
+          <span class="muted small">使用 LLM 总结提炼答案</span>
+        </label>
+        <label>
+        <input type="radio" name="answerMode" value="llm-direct" />
+          <span>LLM 直答</span>
+          <span class="muted small">直接调用 LLM 回答，不检索知识库</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h4>显示选项</h4>
+      <label class="checkbox-item">
+        <input type="checkbox" id="showThinking" />
+        <span>显示推理过程</span>
+      </label>
+      <label class="checkbox-item">
+        <input type="checkbox" id="showCites" />
+        <span>显示引用来源</span>
+      </label>
+    </div>
+
+    <div class="settings-section">
+      <h4>数据管理</h4>
+      <button class="ghost small" id="clearChatBtn">🗑️ 清空对话历史</button>
+    </div>
+
+    <div style="margin-top:16px;text-align:right">
+      <button id="chatSettingsSave">保存设置</button>
+      <button class="ghost small" id="chatSettingsCancel">取消</button>
+    </div>
+  </div>
+</div>

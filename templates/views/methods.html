@@ -1,0 +1,134 @@
+      <!-- ---------- 视图：方法表（流程方法清单） ---------- -->
+      <section id="view-methods" class="hidden">
+        <div class="page-head"><h1>🧩 方法表</h1></div>
+        <div class="sub">认证引擎 search / fetch / extract / verify 等流程方法的清单与配置。<b>左侧选方法，右侧看说明与可调参数</b>。</div>
+        <div class="two-pane">
+          <div class="tp-menu" id="methodMenu">
+            <div class="tp-item active" data-tab="m-search">🔎 检索 Search</div>
+            <div class="tp-item" data-tab="m-fetch">📡 抓取 Fetch</div>
+            <div class="tp-item" data-tab="m-extract">🧹 抽取 Extract</div>
+            <div class="tp-item" data-tab="m-verify">✅ 认证 Verify</div>
+            <div class="tp-item" data-tab="m-official">🏛️ 官网核验轨</div>
+            <div class="tp-item" data-tab="m-config">⚙️ 配置与参数</div>
+            <div class="tp-item" data-tab="m-llm">🤖 LLM 接入（智谱）</div>
+          </div>
+          <div class="tp-content">
+            <div class="tp-pane" id="m-search">
+              <div class="panel">
+                <h3>🔎 检索 Search <span class="muted">core/search.py</span></h3>
+                <p>对话题做<b>开放搜索</b>，产出「第三方来源」URL 列表，是认证管线的入口。</p>
+                <ul>
+                  <li><b>可插拔搜索层</b>：默认 <code>Bing</code>（免 API key）；本环境 DuckDuckGo / Google 常被网络拦截。</li>
+                  <li><b>换源</b>：设环境变量 <code>SEARCH_PROVIDER=bing</code>，或扩展 <code>core/search.py</code> 实现 DuckDuckGo / Google / 付费 API。</li>
+                  <li>返回的是原始结果 URL，正文由后续 <code>fetch</code> 阶段抓取。</li>
+                </ul>
+              </div>
+            </div>
+            <div class="tp-pane hidden" id="m-fetch">
+              <div class="panel">
+                <h3>📡 抓取 Fetch <span class="muted">core/fetch.py</span></h3>
+                <p>抓取 URL 正文，并按域名自动带上<b>凭证库</b>里的 cookie / header。</p>
+                <ul>
+                  <li><b>正文提取</b>：<code>trafilatura</code> 优先，回退 <code>BeautifulSoup</code>。</li>
+                  <li><b>并发上限 5</b>，按比例礼貌抓取。</li>
+                  <li>纯 JS 渲染的 SPA 可能需要 Playwright（当前为可选增强，未内置）。</li>
+                </ul>
+              </div>
+            </div>
+            <div class="tp-pane hidden" id="m-extract">
+              <div class="panel">
+                <h3>🧹 抽取 Extract <span class="muted">core/extract.py</span></h3>
+                <p>对抓取到的正文做<b>中英文句子切分</b>，供后续聚类与评分使用。</p>
+                <ul>
+                  <li>每源句子上限 <b>60 句</b>，防止单页过长稀释聚类。</li>
+                  <li>切句结果以「来源」为单位送入 <code>verify</code>。</li>
+                </ul>
+              </div>
+            </div>
+            <div class="tp-pane hidden" id="m-verify">
+              <div class="panel">
+                <h3>✅ 认证 Verify <span class="muted">core/verify.py</span></h3>
+                <p>用 <b>TF-IDF 字符 n-gram</b> 跨源聚类，评估「这条说法被多少独立来源印证」，给出可量化可信度。</p>
+                <ul>
+                  <li>每个聚类 = 一条「说法」；<code>support_count</code> = 支持它的<b>去重后不同域名</b>数量。</li>
+                  <li>评分：<b>≥3 源 = 1.0（高）</b> / <b>2 源 = 0.6</b> / <b>1 源 = 0.15（未交叉验证）</b>。</li>
+                  <li><b>官方印证</b>是独立强信号：若某说法也被官方来源陈述，<code>credibility = max(base, 0.85)</code>。</li>
+                  <li>整体可信度 = 按支持数加权的各<b>相关</b>说法评分均值。</li>
+                </ul>
+                <p style="margin-top:6px"><b>防「假共识」两道闸门：</b></p>
+                <ul>
+                  <li><b>话题相关性过滤</b>：代表向量与话题向量余弦相似度 &lt; <code>relevance_threshold=0.06</code> 判为离题，给地板分 <code>0.05</code> 并剔除出整体评分。</li>
+                  <li><b>镜像站去重</b>：不同域名 token 并集 Jaccard &gt; <code>MIRROR_JACCARD=0.70</code> 视为同一出处，只算一个来源。</li>
+                </ul>
+              </div>
+            </div>
+            <div class="tp-pane hidden" id="m-official">
+              <div class="panel">
+                <h3>🏛️ 官网核验轨 <span class="muted">core/official.py</span></h3>
+                <p>认证引擎的第二条抓取轨：以<b>知识库里的官方域名</b>为权威来源做核验。</p>
+                <ul>
+                  <li>解析话题命中的实体的官方域名：命中注册表直接用，否则搜「实体名 官网」兜底。</li>
+                  <li>在<b>官方域内</b>搜索对应页面并抓取，与第三方轨并行。</li>
+                  <li><b>黑名单过滤</b>：聚合站 / 百科（百度百科、知乎、维基等）会被剔除，避免「第三方内容披着官方外衣」污染验证。</li>
+                </ul>
+              </div>
+            </div>
+            <div class="tp-pane hidden" id="m-config">
+              <div class="panel">
+                <h3>⚙️ 配置与参数</h3>
+                <p>可通过<b>环境变量</b>或代码常量调整的关键参数：</p>
+                <table class="method-cfg">
+                  <thead><tr><th>参数</th><th>默认 / 取值</th><th>说明</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>SEARCH_PROVIDER</code></td><td><code>bing</code></td><td>搜索源；可选 duckduckgo / google / 付费 API</td></tr>
+                    <tr><td><code>NETSEEKER_DB</code></td><td><code>netseeker.db</code></td><td>本地 SQLite 路径</td></tr>
+                    <tr><td>并发上限</td><td><code>5</code></td><td>同时抓取的连接数</td></tr>
+                    <tr><td>单源句子上限</td><td><code>60</code></td><td>每来源最多保留的句子数</td></tr>
+                    <tr><td><code>similarity_threshold</code></td><td><code>0.42</code></td><td>TF-IDF 聚类相似度阈值（调高更严格）</td></tr>
+                    <tr><td><code>relevance_threshold</code></td><td><code>0.06</code></td><td>话题相关性下限，低于判为离题</td></tr>
+                    <tr><td><code>MIRROR_JACCARD</code></td><td><code>0.70</code></td><td>镜像站去重 Jaccard 阈值</td></tr>
+                    <tr><td><code>NETSEEKER_LLM_API_KEY</code> / <code>llm.api_key</code></td><td><code>config.json</code></td><td>LLM 密钥（智谱）；环境变量优先于 config.json</td></tr>
+                    <tr><td><code>NETSEEKER_LLM_BASE_URL</code> / <code>llm.base_url</code></td><td><code>https://open.bigmodel.cn/api/paas/v4</code></td><td>OpenAI 兼容端点（智谱 BigModel）</td></tr>
+                    <tr><td><code>NETSEEKER_LLM_MODEL</code> / <code>llm.model</code></td><td><code>glm-4.7-flash</code></td><td>模型名（免费）；推理模型，应用层已处理 reasoning_content 回退</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="tp-pane hidden" id="m-llm">
+              <div class="panel">
+                <h3>🤖 LLM 接入（智谱 GLM）<span class="muted">core/llm.py</span></h3>
+                <p>会话台（<code>/api/chat</code>）用 LLM 基于<b>知识库检索结果</b>生成自然语言回答。本应用走 <b>OpenAI 兼容协议</b>，无需引入额外 SDK。</p>
+                <ul>
+                  <li><b>配置位置</b>：项目根 <code>config.json</code> 的 <code>llm</code> 段（<code>base_url</code> / <code>api_key</code> / <code>model</code>）；环境变量 <code>NETSEEKER_LLM_*</code> 可覆盖之。</li>
+                  <li><b>当前接入</b>：智谱 BigModel，<code>base_url=https://open.bigmodel.cn/api/paas/v4</code>，<code>model=glm-4.7-flash</code>（<b>免费</b>）。</li>
+                  <li><b>推理模型处理</b>：glm-4.7-flash 默认把内容放在 <code>reasoning_content</code>；应用层已做「content 为空回退 reasoning_content」并调大 <code>max_tokens</code>，避免返回空。</li>
+                  <li><b>降级</b>：未配置 key 时自动退回「检索直答」，会话台仍可正常使用。</li>
+                </ul>
+                <p style="margin-top:6px"><b>官方 SDK 用法（参考，非本应用运行方式）</b>：</p>
+                <pre class="code-block">from zai import ZhipuAiClient
+
+client = ZhipuAiClient(api_key="YOUR_API_KEY")  # 请填写您自己的 API Key
+
+response = client.chat.completions.create(
+    model="glm-4.7-flash",
+    messages=[
+        {"role": "user", "content": "作为一名营销专家，请为我的产品创作一个吸引人的口号"},
+        {"role": "assistant", "content": "当然，要创作一个吸引人的口号，请告诉我一些关于您产品的信息"},
+        {"role": "user", "content": "智谱开放平台"}
+    ],
+    thinking={"type": "enabled"},   # 启用深度思考模式
+    stream=True,                     # 启用流式输出
+    max_tokens=65536,
+    temperature=1.0
+)
+
+for chunk in response:
+    if chunk.choices[0].delta.reasoning_content:
+        print(chunk.choices[0].delta.reasoning_content, end="", flush=True)
+    if chunk.choices[0].delta.content:
+        print(chunk.choices[0].delta.content, end="", flush=True)</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>

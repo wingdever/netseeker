@@ -1,0 +1,68 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.pyd
+*$py.class
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# ---------- 数据库（本地状态：clone 后 init_db 自动建表；已有数据请用
+#   `sqlite3 netseeker.db .dump` 导出备份，或单独保留 .bak 文件管理）----------
+netseeker.db*
+
+# ---------- 运行时 / 测试产物 ----------
+.uvicorn.pid
+server.log
+*.log
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+test-results/
+
+# ---------- 本地工作区数据（运行时，非源码；skill 源见 vibecoding/）----------
+# 注：netseeker/.workbuddy/ 含机器相关路径（如 mcp.json 中的绝对 db 路径），
+# 不适合同步；vibecoding-first 等 skill 的权威源在 vibecoding/Skills/ 并已纳入版本控制，
+# clone 后按 vibecoding-first 流程重新导入即可。
+.workbuddy/
+
+# ---------- 编辑器 / 操作系统 ----------
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ---------- Neo4j 图中间层（Docker 卷，本地数据）----------
+neo4j/data/
+neo4j/logs/
+neo4j/plugins/
+
+# ---------- 外部副本 / 第三方 vendor ----------
+# adopted/ 是从外部复制、尚未本地化的资料副本，不是本项目第一来源
+adopted/
+# 上游 Matt Pocock 技能库与含本机绝对路径的 MCP 配置：clone 后按名称自行取得
+vibecoding/Skills/
+vibecoding/MCP/
+# vis-network 10.1.0（Apache-2.0 / MIT）为 vendored 前端库，按版本重新取得
+static/npm/
+
+# ---------- 运行时状态 / 派生数据（非源码，clone 后自备或自动生成）----------
+# 本机设备信息
+.marscode/
+# 当前激活的模型 id，运行时生成且缺文件时优雅降级
+config.json
+# 已执行的一次性迁移，clone 后不随仓库分发
+pending.sql
+# 任务导出的调查报告
+reports/
+imports/pending.csv
+imports/pending_llm_api.csv
+imports/config.json
+imports/refuse.csv
+# 离线调研产物，非运行时必需
+dbview/*.md
+dbview/*.csv

@@ -1,0 +1,21 @@
+      <!-- ---------- 视图：会话台（对话式知识库问答） ---------- -->
+      <section id="view-conversation" class="hidden">
+        <div class="page-head">
+          <h1>💬 会话台</h1>
+          <div class="llm-switcher">
+            <label class="muted" for="llmModel">模型</label>
+            <select id="llmModel" class="llm-select"></select>
+            <button id="chatSettingsBtn" class="settings-btn" title="会话设置">⚙️</button>
+          </div>
+        </div>
+        <div class="sub">对<b>知识库</b>（实体 / 产品 / 凭证 / 别名等）做自然语言检索与问答。输入问题，系统检索相关条目并以对话形式返回。</div>
+        <div class="chat-wrap">
+          <div class="chat-log" id="chatLog">
+            <div class="chat-empty muted">还没有对话。试试问：「字节跳动有哪些免费产品？」「某实体的官网是什么？」「B站大会员多少钱？」</div>
+          </div>
+          <div class="chat-input">
+            <textarea id="chatInput" placeholder="输入你的问题，回车发送（Shift+回车换行）" rows="2"></textarea>
+            <button id="chatSend">发送</button>
+          </div>
+        </div>
+      </section>

@@ -1,0 +1,30 @@
+    <!-- ---------- 视图：图谱台（基于开源 vis-network） ---------- -->
+    <section id="view-graph" class="hidden">
+      <!-- 开源力导向库：vendored 到 static/npm/vis-network（UMD standalone，离线可用） -->
+      <link rel="stylesheet" href="/static/npm/vis-network/vis-network.min.css" />
+      <script src="/static/npm/vis-network/vis-network.min.js"></script>
+      <div class="page-head">
+        <h1>🕸️ 图谱台</h1>
+        <span class="count-pill" id="graphStatus">—</span>
+      </div>
+      <div class="sub">
+        从 Neo4j 图数据库（社区版默认库 <code>neo4j</code>）读取全部实体与关系，力导向全局可视化。
+        基于开源 <b>vis-network</b> 渲染，支持<b>拖拽节点 / 滚轮缩放 / 平移 / 点击高亮邻居 / 搜索定位</b>。
+        需先启动 Neo4j（本机由 systemd 管理，监听 127.0.0.1:7687/7474），且图中已有数据。
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <input type="text" id="graphSearch" placeholder="搜索实体名 / 类型…" style="min-width:200px" />
+          <button id="graphRefresh">🔄 刷新</button>
+          <button id="graphReset">⤢ 重置视图</button>
+          <button id="graphToggleLabels" class="ghost active">🏷️ 标签</button>
+          <span class="muted" id="graphHint"></span>
+        </div>
+        <div id="graphStage" style="position:relative;width:100%;height:640px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--bg-soft)">
+          <div id="graphCanvas" style="width:100%;height:100%"></div>
+          <div id="graphLegend" style="position:absolute;left:10px;top:10px;background:rgba(20,24,33,.55);border-radius:8px;padding:8px 10px;font-size:12px;color:#eee;max-width:240px;line-height:1.7;z-index:2"></div>
+          <div id="graphInfo" class="hidden" style="position:absolute;right:10px;top:10px;width:264px;max-height:92%;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);z-index:2"></div>
+        </div>
+      </div>
+    </section>

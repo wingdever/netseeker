@@ -1,0 +1,65 @@
+      <!-- ---------- 视图：任务台（合并 新建任务 + 任务结果） ---------- -->
+      <section id="view-tasks" class="hidden">
+        <div class="page-head"><h1>📋 任务台</h1></div>
+        <div class="sub">输入话题/关键词 → 多源抓取 → 跨源交叉验证可信度。新建任务与任务结果同页展示。</div>
+
+        <div class="sub-sec">
+          <h2>➕ 新建任务</h2>
+          <div class="panel">
+            <div class="row">
+              <div class="grow">
+                <label>话题 / 关键词</label>
+                <input type="text" id="topic" placeholder="例如：某城市 2026 年高温纪录" />
+              </div>
+              <div style="width:140px">
+                <label>来源数量</label>
+                <input type="number" id="num" value="8" min="3" max="20" />
+              </div>
+            </div>
+            <div style="margin-top:12px">
+              <button id="start">开始抓取与认证</button>
+              <span class="status" id="status"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-sec">
+          <div class="page-head">
+            <h2>📊 任务结果</h2>
+            <button id="toNew" class="ghost small">＋ 新建任务</button>
+          </div>
+          <div class="sub" id="resSub">尚未运行任务。在上方「新建任务」开始，完成后会自动刷新结果。</div>
+
+          <div id="result" class="hidden">
+
+            <div class="panel">
+              <div class="gauge">
+                <div class="ring" id="ring"><span id="ringVal">–</span></div>
+                <div>
+                  <div style="font-weight:600">整体可信度</div>
+                  <div class="muted" id="jobMeta"></div>
+                </div>
+              </div>
+              <div style="margin-top:4px">
+                <button id="exportBtn" class="ghost">⬇️ 导出 Markdown 报告</button>
+                <span class="status" id="exportStatus"></span>
+              </div>
+            </div>
+
+            <div id="warn" class="hidden"></div>
+
+            <div class="panel">
+              <h3 style="margin:0 0 10px">来源（<span id="srcCount">0</span>）</h3>
+              <table id="srcTable">
+                <thead><tr><th>域名</th><th>标题</th><th>类型</th><th>状态</th><th>句子数</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div class="panel">
+              <h3 style="margin:0 0 10px">跨源说法与可信度（按支持来源数排序）</h3>
+              <div id="claims"></div>
+            </div>
+          </div>
+        </div>
+      </section>

@@ -1,0 +1,34 @@
+# NetSeeker 的 Neo4j 图中间层
+#
+# 启动：  docker compose up -d neo4j
+# 停止：  docker compose down
+# 日志：  docker compose logs -f neo4j
+# 管理界面（浏览器）：http://localhost:7474   （Bolt 连接：bolt://localhost:7687）
+#
+# compose 会自动加载同目录的 .env，因此 NEO4J_PASSWORD 取自 .env 的 NEO4J_PASSWORD。
+services:
+  neo4j:
+    image: neo4j:5
+    container_name: netseeker-neo4j
+    ports:
+      - "7474:7474"   # HTTP 管理界面
+      - "7687:7687"   # Bolt（应用连接）
+    environment:
+      # 认证：用户名固定 neo4j；密码取自 .env 的 NEO4J_PASSWORD（缺失则回退 3.1415926）
+      NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD:-3.1415926}"
+      # APOC 插件（图算法 / 批量导入 / 工具函数）；离线或不需要时可删除此行
+      NEO4J_PLUGINS: '["apoc"]'
+      # 开发机内存（按机器配置调整）
+      NEO4J_server_memory_heap_initial__size: "512m"
+      NEO4J_server_memory_heap_max__size: "1G"
+      NEO4J_server_memory_pagecache_size: "512m"
+    volumes:
+      - ./neo4j/data:/data
+      - ./neo4j/logs:/logs
+      - ./neo4j/plugins:/plugins
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s

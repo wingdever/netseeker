@@ -1,0 +1,186 @@
+      <!-- ---------- 视图：实体表（容器：官网库/凭证库/产品表/额度表/价目表） ---------- -->
+      <section id="view-entities" class="hidden">
+        <div class="page-head"><h1>🏷️ 实体表</h1></div>
+        <div class="sub">实体相关的全部登记都收在这里：官网域名、凭证、产品、免费额度与付费价目。用下方子标签切换；默认进「官网库」。</div>
+        <div class="sub-tabs" id="entSubTabs">
+          <button class="active" data-sub="entitylib">📚 实体库</button>
+          <button data-sub="official">🏛️ 官网库</button>
+          <button data-sub="creds">🔐 凭证库</button>
+          <button data-sub="products">📦 厂商表</button>
+          <button data-sub="free">🆓 额度表</button>
+          <button data-sub="paid">💰 价目表</button>
+          <button data-sub="apikeys">🔑 API Keys</button>
+        </div>
+
+        <!-- 子标签：实体库 -->
+        <div id="sub-entitylib" class="entity-sub hidden">
+          <div class="sub">管理通用实体表 <code>entities</code>，包含从官网登记、免费额度等迁移过来的所有实体。</div>
+          <div class="panel">
+            <div class="toolbar">
+              <input type="text" id="entityLibSearch" placeholder="筛选实体名称..." />
+              <span class="count-pill" id="entityLibCount">0 条</span>
+              <button id="addEntityBtn" style="margin-left:auto">➕ 添加实体</button>
+            </div>
+            <table id="entityLibTable">
+                <thead><tr><th>ID</th><th>名称</th><th>描述</th><th>类目</th><th>性状</th><th>操作</th></tr></thead>
+                <tbody></tbody>
+            </table>
+          </div>
+
+          <!-- 添加/编辑实体弹窗 -->
+          <div id="entityModal" class="modal-mask hidden">
+            <div class="modal" style="width:500px">
+              <h3 id="entityModalTitle">➕ 添加实体</h3>
+              <div style="margin-top:16px">
+                <div class="form-group">
+                  <label>名称：</label>
+                  <input type="text" id="entityName" required style="width:100%">
+                </div>
+                <div class="form-group">
+                  <label>描述：</label>
+                  <textarea id="entityDesc" rows="3" style="width:100%"></textarea>
+                </div>
+                <div class="form-group">
+                  <label>类目：</label>
+                  <select id="entityCategory"></select>
+                </div>
+              </div>
+              <div style="margin-top:16px;text-align:right">
+                <button class="ghost small" id="entityCancel">取消</button>
+                <button id="entitySave">保存</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 子标签：官网库 -->
+        <div id="sub-official" class="entity-sub">
+          <div class="sub">对话题里命中的实体，只在登记的官方域内搜对应页面；查不到时自动搜“实体名 官网”兜底。<b>数据主要由助手搜索补充、你逐个确认</b>；下方手动录入仅作兜底。</div>
+
+          <!-- 待确认队列：助手搜索到的候选，等你确认 / 驳回 -->
+          <div class="panel pending-panel hidden" id="pendingPanel">
+            <h3 style="margin:0 0 4px">🕵️ 待确认补充 <span class="count-pill" id="pendCount">0 条</span></h3>
+            <div class="li-note">这些是助手搜索到、尚未进入正式登记表的候选。<b>确认</b>后并入登记表，<b>驳回</b>则丢弃。</div>
+            <div id="pendList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="toolbar">
+              <input type="text" id="offSearch" placeholder="筛选实体 / 域名…" />
+              <span class="count-pill" id="offCount">0 条</span>
+            </div>
+            <table id="offTable">
+              <thead><tr><th>实体</th><th>官方域名</th><th>分类</th><th>所属 / 资本</th><th>介绍</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <h3 style="margin:0 0 10px">➕ 新增 / 编辑登记</h3>
+            <div class="row" style="margin-bottom:10px">
+              <div style="width:160px"><label>实体名 (entity)</label><input type="text" id="oentity" placeholder="如：字节跳动" /></div>
+              <div class="grow"><label>官方域名 (逗号分隔)</label><input type="text" id="odomains" placeholder="volcengine.com, bytedance.com" /></div>
+              <div style="width:160px"><label>分类</label><input type="text" id="onote" placeholder="如：互联网 / 科技" /></div>
+            </div>
+            <div class="row" style="margin-bottom:10px">
+              <div class="grow"><label>所属组织或资本</label><input type="text" id="oorg" placeholder="如：民营（港交所上市）" /></div>
+              <div class="grow"><label>介绍</label><input type="text" id="ointro" placeholder="一句话简介" /></div>
+              <div style="width:160px"><label>&nbsp;</label><button id="saveOff">保存官网</button></div>
+            </div>
+            <div class="li-note">提示：英文名（如 OpenAI、GitHub）也能命中含该词的话题。</div>
+          </div>
+        </div>
+
+        <!-- 子标签：凭证库 -->
+        <div id="sub-creds" class="entity-sub hidden">
+          <div class="sub">为需登录的站点配置 cookie / header，按域名存储，抓取该域时自动带上。明文保存在本地 SQLite。</div>
+          <div class="panel">
+            <div class="row" style="margin-bottom:10px">
+              <div style="width:200px"><label>域名 (domain)</label>
+                <input type="text" id="cdomain" placeholder="example.com" /></div>
+              <div class="grow"><label>Cookies (JSON)</label>
+                <textarea id="ccookies" placeholder='{"sessionid":"abc123"}'></textarea></div>
+            </div>
+            <div class="row" style="margin-bottom:10px">
+              <div class="grow"><label>Headers (JSON)</label>
+                <textarea id="cheaders" placeholder='{"Authorization":"Bearer xxx"}'></textarea></div>
+              <div style="width:200px"><label>备注</label>
+                <input type="text" id="cnote" placeholder="可选" /></div>
+            </div>
+            <button id="saveCred">保存凭证</button>
+            <div style="margin-top:14px">
+              <table id="credTable"><thead><tr><th>域名</th><th>备注</th><th></th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 子标签：厂商表 -->
+        <div id="sub-products" class="entity-sub hidden">
+          <div class="sub">按<b>实体</b>聚合其全部产品（免费 + 付费）。与「额度表 / 价目表」并列但不重复：这里看每个实体名下有哪些产品，那两处分别看免费额度与付费价目明细。</div>
+          <div class="panel">
+            <div class="toolbar">
+              <input type="text" id="prodSearch" placeholder="筛选实体 / 产品…" />
+              <span class="count-pill" id="prodCount">0 个实体</span>
+            </div>
+            <table id="prodTable">
+              <thead><tr><th>实体</th><th>免费产品</th><th>付费产品（价目）</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 子标签：额度表 -->
+        <div id="sub-free" class="entity-sub hidden">
+          <div class="sub">记录可<b>免费使用</b>的产品及其免费说明，附参考链接便于核对。</div>
+          <div class="panel">
+            <div class="toolbar">
+              <input type="text" id="freeSearch" placeholder="筛选产品 / 厂商…" />
+              <span class="count-pill" id="freeCount">0 条</span>
+            </div>
+            <table id="freeTable">
+              <thead><tr><th>产品名</th><th>所属实体</th><th>类目</th><th>免费说明 / 额度</th><th>参数</th><th>参考链接</th><th>操作</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 子标签：价目表 -->
+        <div id="sub-paid" class="entity-sub hidden">
+          <div class="sub">记录付费产品的<b>价目档位</b>，附参考链接便于核对。</div>
+          <div class="panel">
+            <div class="toolbar">
+              <input type="text" id="paidSearch" placeholder="筛选产品 / 厂商…" />
+              <span class="count-pill" id="paidCount">0 条</span>
+            </div>
+            <table id="paidTable">
+              <thead><tr><th>产品名</th><th>所属实体</th><th>价目</th><th>参考链接</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 子标签：API Keys -->
+        <div id="sub-apikeys" class="entity-sub hidden">
+          <div class="sub">管理各 LLM 厂商的 API 密钥，存储在 <code>apikeys</code> 表中（provider_id → official_sites 实体 ID）。</div>
+          <div class="panel">
+            <div class="toolbar">
+              <span class="count-pill" id="akCount">0 条</span>
+            </div>
+            <table id="akTable">
+              <thead><tr><th>厂商</th><th>API Key</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h3 style="margin:0 0 10px">➕ 新增 API Key</h3>
+            <div class="row" style="margin-bottom:10px">
+              <div style="width:220px"><label>厂商实体</label>
+                <input type="text" id="akProvider" placeholder="如：硅基流动" list="entityList" />
+                <input type="hidden" id="akProviderId" /></div>
+              <div class="grow"><label>API Key</label>
+                <input type="text" id="akKey" placeholder="sk-..." /></div>
+            </div>
+            <button id="akSave">保存</button>
+          </div>
+        </div>
+      </section>
